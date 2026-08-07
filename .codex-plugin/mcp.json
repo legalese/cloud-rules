@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "legalese-rules": {
+      "type": "http",
+      "url": "https://mcp.legalese.cloud",
+      "oauth_resource": "https://mcp.legalese.cloud"
+    }
+  }
+}

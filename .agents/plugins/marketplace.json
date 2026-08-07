@@ -1,0 +1,20 @@
+{
+  "name": "legalese-cloud",
+  "interface": {
+    "displayName": "Legalese Cloud"
+  },
+  "plugins": [
+    {
+      "name": "rules",
+      "source": {
+        "source": "local",
+        "path": "."
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

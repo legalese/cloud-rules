@@ -33,6 +33,13 @@ copilot plugin marketplace add legalese/cloud-rules
 copilot plugin install rules@legalese-cloud
 ```
 
+## Install (Codex)
+
+```
+codex plugin marketplace add legalese/cloud-rules
+codex plugin install rules@legalese-cloud
+```
+
 ## Other harnesses
 
 Use the L4 VS Code extension's **Install Skills Marketplace** to add the rules to
@@ -41,19 +48,21 @@ in one click, or point any MCP client at `https://mcp.legalese.cloud`.
 
 ## Plugin format
 
-This repo is both a marketplace and the gateway plugin itself, and it ships two
+This repo is both a marketplace and the gateway plugin itself, and it ships three
 manifest layouts side by side:
 
 | File                             | Read by                              |
 | -------------------------------- | ------------------------------------ |
 | `plugin.json` + `mcp.json`       | [Agent Plugins 1.0](https://agent-plugins.org/specification) — VS Code, Copilot CLI |
 | `.claude-plugin/plugin.json` + `.mcp.json` | Claude Code                |
+| `.codex-plugin/plugin.json` + `.codex-plugin/mcp.json` | Codex (CLI + ChatGPT desktop) |
 | `.github/plugin/marketplace.json` | Copilot CLI, VS Code (catalog)      |
 | `.claude-plugin/marketplace.json` | Claude Code (catalog)               |
+| `.agents/plugins/marketplace.json` | Codex (catalog)                    |
 
-Each client reads its own pair and ignores the other, so one repo installs
+Each client reads its own manifest and ignores the others, so one repo installs
 unmodified everywhere. `skills/legalese-rules/SKILL.md` is shared — the Agent
-Skills format is common to all of them.
+Skills format is common to all three.
 
-Neither MCP config bakes in a credential: the rules MCP resolves your org from
-your sign-in and runs OAuth on first use.
+No MCP config bakes in a credential: the rules MCP resolves your org from your
+sign-in and runs OAuth on first use.

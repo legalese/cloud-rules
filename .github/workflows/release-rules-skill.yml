@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - ".claude-plugin/**"
+      - ".codex-plugin/**"
       - ".github/plugin/**"
+      - ".agents/plugins/**"
       - ".mcp.json"
       - "plugin.json"
       - "mcp.json"
@@ -32,7 +34,7 @@ jobs:
           # Build number from the Actions run → 0.1.{build}
           BUILD="${{ github.run_number }}"
           # Short hash of the latest commit touching the plugin/skill paths
-          SHORT_SHA=$(git log -1 --format=%h -- .claude-plugin/ .github/plugin/ .mcp.json plugin.json mcp.json skills/)
+          SHORT_SHA=$(git log -1 --format=%h -- .claude-plugin/ .codex-plugin/ .github/plugin/ .agents/plugins/ .mcp.json plugin.json mcp.json skills/)
           VERSION="v0.1.${BUILD}"
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=${VERSION}-${SHORT_SHA}" >> $GITHUB_OUTPUT
@@ -43,7 +45,7 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           # Bump both plugin manifests — Claude Code's and the portable
           # Agent Plugins 1.0 one at the repo root.
-          for m in .claude-plugin/plugin.json plugin.json; do
+          for m in .claude-plugin/plugin.json plugin.json .codex-plugin/plugin.json; do
             jq --arg ver "${VERSION#v}" '.version = $ver' "$m" > "$m.tmp"
             mv "$m.tmp" "$m"
           done
@@ -60,6 +62,12 @@ jobs:
           # (Claude Code) and .github/plugin/ (Copilot CLI, VS Code). Keep them
           # byte-identical.
           cp .claude-plugin/marketplace.json .github/plugin/marketplace.json
+
+          # Codex's catalog is a different shape, so it is versioned on its own.
+          jq --arg ver "${VERSION#v}" '
+            .plugins |= map(if .name == "rules" then .version = $ver else . end)
+          ' .agents/plugins/marketplace.json > .agents/plugins/marketplace.json.tmp
+          mv .agents/plugins/marketplace.json.tmp .agents/plugins/marketplace.json
 
       - name: Create plugin packages
         run: |
@@ -79,6 +87,7 @@ jobs:
           # mcp.json) plus the skill and README.
           zip -r rules-plugin.zip \
             .claude-plugin/ \
+            .codex-plugin/ \
             .mcp.json \
             plugin.json \
             mcp.json \
