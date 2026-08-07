@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - ".claude-plugin/**"
+      - ".github/plugin/**"
       - ".mcp.json"
+      - "plugin.json"
+      - "mcp.json"
       - "skills/**"
       - "README.md"
   workflow_dispatch:
@@ -29,7 +32,7 @@ jobs:
           # Build number from the Actions run → 0.1.{build}
           BUILD="${{ github.run_number }}"
           # Short hash of the latest commit touching the plugin/skill paths
-          SHORT_SHA=$(git log -1 --format=%h -- .claude-plugin/ .mcp.json skills/)
+          SHORT_SHA=$(git log -1 --format=%h -- .claude-plugin/ .github/plugin/ .mcp.json plugin.json mcp.json skills/)
           VERSION="v0.1.${BUILD}"
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=${VERSION}-${SHORT_SHA}" >> $GITHUB_OUTPUT
@@ -38,9 +41,12 @@ jobs:
       - name: Update plugin version
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          # Bump the plugin manifest version
-          jq --arg ver "${VERSION#v}" '.version = $ver' .claude-plugin/plugin.json > .claude-plugin/plugin.json.tmp
-          mv .claude-plugin/plugin.json.tmp .claude-plugin/plugin.json
+          # Bump both plugin manifests — Claude Code's and the portable
+          # Agent Plugins 1.0 one at the repo root.
+          for m in .claude-plugin/plugin.json plugin.json; do
+            jq --arg ver "${VERSION#v}" '.version = $ver' "$m" > "$m.tmp"
+            mv "$m.tmp" "$m"
+          done
 
           # Stamp the version onto the rules plugin entry in the marketplace
           # manifest (leave the l4-computational-law advert, which tracks the
@@ -49,6 +55,11 @@ jobs:
             .plugins |= map(if .name == "rules" then .version = $ver else . end)
           ' .claude-plugin/marketplace.json > .claude-plugin/marketplace.json.tmp
           mv .claude-plugin/marketplace.json.tmp .claude-plugin/marketplace.json
+
+          # The catalog is published at both well-known paths: .claude-plugin/
+          # (Claude Code) and .github/plugin/ (Copilot CLI, VS Code). Keep them
+          # byte-identical.
+          cp .claude-plugin/marketplace.json .github/plugin/marketplace.json
 
       - name: Create plugin packages
         run: |
@@ -63,10 +74,14 @@ jobs:
               -x "*.DS_Store"
           )
 
-          # Full plugin package (manifest + discovery MCP + skill + README)
+          # Full plugin package: both manifest pairs (Claude Code's
+          # .claude-plugin/ + .mcp.json, and the portable plugin.json +
+          # mcp.json) plus the skill and README.
           zip -r rules-plugin.zip \
             .claude-plugin/ \
             .mcp.json \
+            plugin.json \
+            mcp.json \
             skills/ \
             README.md \
             -x "*.DS_Store"
