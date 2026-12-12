@@ -9,9 +9,8 @@
       "displayName": "Legalese Cloud Rules",
       "description": "Find and run your account's deployed legal & policy decision rules on Legalese Cloud. Discovers the right rule on demand.",
       "source": {
-        "source": "github",
-        "repo": "legalese/cloud-rules",
-        "path": "."
+        "source": "url",
+        "url": "https://github.com/legalese/cloud-rules.git"
       }
     },
     {

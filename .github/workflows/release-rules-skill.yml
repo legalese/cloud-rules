@@ -58,11 +58,6 @@ jobs:
           ' .claude-plugin/marketplace.json > .claude-plugin/marketplace.json.tmp
           mv .claude-plugin/marketplace.json.tmp .claude-plugin/marketplace.json
 
-          # The catalog is published at both well-known paths: .claude-plugin/
-          # (Claude Code) and .github/plugin/ (Copilot CLI, VS Code). Keep them
-          # byte-identical.
-          cp .claude-plugin/marketplace.json .github/plugin/marketplace.json
-
           # Codex's catalog is a different shape, so it is versioned on its own.
           jq --arg ver "${VERSION#v}" '
             .plugins |= map(if .name == "rules" then .version = $ver else . end)
